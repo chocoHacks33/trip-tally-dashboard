@@ -83,6 +83,10 @@ function formatTripDate(dateString) {
   }).format(parseDate(dateString));
 }
 
+function escapeText(value) {
+  return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
 function tripCardMarkup(trip) {
   const start = parseDate(trip.startDate);
   const month = new Intl.DateTimeFormat("en-SG", { month: "short", timeZone: "UTC" }).format(start);
@@ -96,13 +100,13 @@ function tripCardMarkup(trip) {
         <strong>${day}</strong>
       </div>
       <div>
-        <h3>${trip.destination}</h3>
+        <h3>${escapeText(trip.destination)}</h3>
         <div class="trip-meta">
-          <span>${trip.country}</span>
+          <span>${escapeText(trip.country)}</span>
           <span>${nights} ${nights === 1 ? "night" : "nights"}</span>
-          <span>${trip.travelMode}</span>
+          <span>${escapeText(trip.travelMode)}</span>
         </div>
-        <span class="status">${trip.status}</span>
+        <span class="status">${escapeText(trip.status)}</span>
         <div class="trip-costs">
           <span>Budget ${formatCurrency(trip.budget)}</span>
           <span>Booked ${formatCurrency(trip.booked)}</span>
