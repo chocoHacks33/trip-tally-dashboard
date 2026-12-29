@@ -111,7 +111,13 @@ function tripCardMarkup(trip) {
     </article>`;
 }
 
-function renderDashboard(items = trips) {
+function upcomingTrips(items, today = new Date()) {
+  const midnight = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return items.filter(trip => parseDate(trip.startDate).getTime() >= midnight);
+}
+
+function renderDashboard(allTrips = trips) {
+  const items = upcomingTrips(allTrips);
   const summary = summarizeTrips(items);
   const orderedTrips = [...items].sort((a, b) => a.startDate.localeCompare(b.startDate));
 
@@ -130,6 +136,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    upcomingTrips,
     formatCurrency,
     formatTripDate,
     getTripDuration,
