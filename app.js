@@ -83,7 +83,14 @@ function formatTripDate(dateString) {
   }).format(parseDate(dateString));
 }
 
-function tripCardMarkup(trip) {
+function overlappingTrips(items) {
+  const stays = items.filter(item => item.startDate < item.endDate);
+  return new Set(stays.filter(a => stays.some(b =>
+    a !== b && a.startDate < b.endDate && b.startDate < a.endDate
+  )));
+}
+
+function tripCardMarkup(trip, overlaps = false) {
   const start = parseDate(trip.startDate);
   const month = new Intl.DateTimeFormat("en-SG", { month: "short", timeZone: "UTC" }).format(start);
   const day = new Intl.DateTimeFormat("en-SG", { day: "2-digit", timeZone: "UTC" }).format(start);
@@ -102,6 +109,7 @@ function tripCardMarkup(trip) {
           <span>${nights} ${nights === 1 ? "night" : "nights"}</span>
           <span>${trip.travelMode}</span>
         </div>
+        ${overlaps ? "<strong>Shares nights with another trip</strong>" : ""}
         <span class="status">${trip.status}</span>
         <div class="trip-costs">
           <span>Budget ${formatCurrency(trip.budget)}</span>
@@ -121,7 +129,10 @@ function renderDashboard(items = trips) {
   document.querySelector("#booked-total").textContent = formatCurrency(summary.booked);
   document.querySelector("#next-stop").textContent = orderedTrips[0]?.destination ?? "No trips";
   document.querySelector("#trip-summary").textContent = `${summary.tripCount} upcoming ${summary.tripCount === 1 ? "trip" : "trips"}`;
-  document.querySelector("#trip-list").innerHTML = orderedTrips.map(tripCardMarkup).join("");
+  const conflicts = overlappingTrips(orderedTrips);
+  document.querySelector("#trip-list").innerHTML = orderedTrips
+    .map(trip => tripCardMarkup(trip, conflicts.has(trip)))
+    .join("");
 }
 
 if (typeof document !== "undefined") {
@@ -130,6 +141,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    overlappingTrips,
     formatCurrency,
     formatTripDate,
     getTripDuration,
