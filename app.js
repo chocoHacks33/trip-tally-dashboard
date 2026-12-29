@@ -97,6 +97,10 @@ function tripCardMarkup(trip) {
       </div>
       <div>
         <h3>${trip.destination}</h3>
+        <p>
+          <time datetime="${trip.startDate}">${formatTripDate(trip.startDate)}</time>
+          to <time datetime="${trip.endDate}">${formatTripDate(trip.endDate)}</time>
+        </p>
         <div class="trip-meta">
           <span>${trip.country}</span>
           <span>${nights} ${nights === 1 ? "night" : "nights"}</span>
