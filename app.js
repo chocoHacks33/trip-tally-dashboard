@@ -83,6 +83,15 @@ function formatTripDate(dateString) {
   }).format(parseDate(dateString));
 }
 
+function bookingBalance({ budget, booked }) {
+  const cents = Math.round(budget * 100) - Math.round(booked * 100);
+  if (!cents) return "Fully allocated";
+  const amount = new Intl.NumberFormat("en-SG", {
+    style: "currency", currency: "SGD",
+  }).format(Math.abs(cents) / 100);
+  return cents < 0 ? "Over budget by " + amount : "Remaining " + amount;
+}
+
 function tripCardMarkup(trip) {
   const start = parseDate(trip.startDate);
   const month = new Intl.DateTimeFormat("en-SG", { month: "short", timeZone: "UTC" }).format(start);
@@ -106,6 +115,7 @@ function tripCardMarkup(trip) {
         <div class="trip-costs">
           <span>Budget ${formatCurrency(trip.budget)}</span>
           <span>Booked ${formatCurrency(trip.booked)}</span>
+          <span>${bookingBalance(trip)}</span>
         </div>
       </div>
     </article>`;
@@ -130,6 +140,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    bookingBalance,
     formatCurrency,
     formatTripDate,
     getTripDuration,
